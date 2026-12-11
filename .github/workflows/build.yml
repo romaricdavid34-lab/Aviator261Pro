@@ -1,0 +1,39 @@
+
+name: Build AVIATOR 261 PRO APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract Android project
+        run: |
+          mkdir source
+          unzip -q *.zip -d source
+          ls -la source/Aviator261Pro
+
+      - name: Build APK
+        run: |
+          cd source/Aviator261Pro
+          gradle --no-daemon assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AVIATOR-261-PRO-APK
+          path: source/Aviator261Pro/app/build/outputs/apk/debug/app-debug.apk
+          
