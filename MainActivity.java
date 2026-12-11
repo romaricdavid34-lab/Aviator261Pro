@@ -12,7 +12,8 @@ public class MainActivity extends Activity {
  protected void onActivityResult(int r,int c,Intent d){super.onActivityResult(r,c,d);if(r==PICK&&c==RESULT_OK&&d!=null){try{InputImage im=InputImage.fromFilePath(this,d.getData());TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).process(im).addOnSuccessListener(this::review).addOnFailureListener(e->toast("Tsy voavaky ilay sary."));}catch(Exception e){toast("Tsy afaka manokatra sary.");}}}
  ArrayList<String> parse(String raw){ArrayList<String> out=new ArrayList<>();Pattern p=Pattern.compile("(?<![\\d:])(\\d{1,3}[.,]\\d{1,2})");for(String line:raw.split("\\R")){String l=line.toLowerCase(Locale.ROOT);if(l.contains("mga")||l.contains("mise")||l.contains("gain")||l.contains("pari"))continue;Matcher m=p.matcher(line);while(m.find()){String s=m.group(1).replace(',','.');try{float f=Float.parseFloat(s);if(f>=1&&f<=100&&!out.contains(s))out.add(s);}catch(Exception e){}}}return out;}
  void review(Text text){ArrayList<String> found=parse(text.getText());base("Hamarino ny multipliers");if(found.isEmpty()){body.addView(t("Tsy nahita multiplier. Andramo recadrer ny laharan'ny résultats.",15,red));return;}body.addView(t("Esory ny marika amin'ireo isa tsy multiplier. Jereo tsara alohan'ny hitahirizana.",14,dark));ArrayList<CheckBox> checks=new ArrayList<>();for(String s:found){CheckBox cb=new CheckBox(this);cb.setText("x"+s);cb.setChecked(true);checks.add(cb);body.addView(cb);}Button save=b("Tehirizo ireo voafidy");body.addView(save);save.setOnClickListener(v->{int n=0;for(CheckBox cb:checks)if(cb.isChecked())try{vals.add(0,Float.parseFloat(cb.getText().toString().substring(1)));n++;}catch(Exception e){}persist();toast(n+" résultat voatahiry");home();});}
- void 
+ 
+
 void manual(){
     base("Mode manuel");
     entry=new EditText(this);
@@ -39,7 +40,8 @@ void manual(){
         }catch(Exception e){
             toast("Ampidiro isa manomboka amin'ny 1.00");
         }
- 
+    });
+}
 
 
  void history(){base("Historique");for(int i=0;i<vals.size();i++)body.addView(t((i+1)+". x"+String.format(Locale.US,"%.2f",vals.get(i)),16,dark));Button clear=b("Fafao ny historique");body.addView(clear);clear.setOnClickListener(v->{vals.clear();persist();history();});}
